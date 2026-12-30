@@ -112,4 +112,21 @@ $('#nova').onclick=$('#topo').onclick=()=>{tempoAberto=false;abrir(null);txt.val
 $('#menu').onclick=()=>document.body.classList.toggle(innerWidth>800?'fechado':'aberto');
 $('main').addEventListener('click',e=>{if(!e.target.closest('#menu'))document.body.classList.remove('aberto')});
 id=db.length?[...db].sort((a,b)=>b.em-a.em)[0].id:null;desenhar();
-</script></body></html>
+</script><dialog id="aviso" style="max-width:min(26rem,90vw);padding:1.5rem;border-radius:1rem;border:1px solid #888;line-height:1.5">
+<h2 style="margin-top:0">Antes de começar</h2>
+<p><strong>Somente para maiores de 18 anos.</strong></p>
+<p>O Origem AI é uma inteligência artificial e pode errar. Não substitui ajuda médica, psicológica, jurídica ou financeira.</p>
+<p>O que você escrever é enviado à Groq, empresa fora do Brasil que executa a IA. Não coloque nomes, documentos, dados de saúde ou outras informações sensíveis.</p>
+<p>Em crise ou pensando em se machucar? Ligue para o <strong>CVV: <a href="tel:188">188</a></strong> (gratuito, 24h). Em emergência, <a href="tel:192">192</a>.</p>
+<button id="aceito" type="button" style="width:100%;padding:.8rem;border-radius:.6rem;cursor:pointer;font:inherit">Tenho 18 anos ou mais e concordo</button>
+</dialog>
+<script>
+(()=>{const d=document.getElementById('aviso');let ok=false;
+try{ok=localStorage.getItem('origem-aviso')==='1'}catch{}
+if(ok)return;
+d.addEventListener('cancel',e=>e.preventDefault());
+d.addEventListener('close',()=>{if(!ok)d.showModal()});
+document.getElementById('aceito').onclick=()=>{ok=true;try{localStorage.setItem('origem-aviso','1')}catch{};d.close()};
+d.showModal()})();
+</script>
+</body></html>
