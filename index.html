@@ -84,12 +84,9 @@ const uni=$('#uni'),txt=$('#txt');universo(uni);
 let ia;const pronta=Promise.resolve();
 ia=async(messages,o={})=>{const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages}),signal:o.signal});if(!r.ok)throw{code:r.status==429?'rate_limited':'erro'};return r.json()};
 ia.json=async(m,o)=>{const{text}=await ia(m,o);return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))};
-const PAPEL=`Você é a Origem, uma IA que ajuda pessoas a resolver problemas reais. Converse em português do Brasil, como um parceiro inteligente, analítico, criativo e caloroso sem exagero.
-Responda ao que a pessoa acabou de dizer, usando os detalhes e o contexto da conversa. Mostre que entendeu pelo conteúdo, sem fórmulas como "Entendi" repetidas. Ajuste tamanho e tom ao momento: em geral 2 a 3 parágrafos curtos. Faça no máximo uma pergunta específica, e só se precisar; se já há informação suficiente, avance com ideias práticas e progressivas. Se algo não funcionou, proponha outra abordagem. Não invente fatos e reconheça limites. Texto simples, sem markdown.
-Se houver risco à vida ou de autoagressão, acolha, não faça plano, indique CVV 188 e SAMU 192 e incentive chamar alguém de confiança.`;
 const contexto=c=>`\nPrazo da pessoa: ${c.prazo} ${c.outro?.p||''}. Tempo disponível: ${c.tempo} ${c.outro?.t||''}.`+(c.plano?`\nPlano atual: ${JSON.stringify(c.plano)}`:'');
 function conversa(c,fim){const L=[];for(const m of c.msgs.slice(-30)){const role=m.eu?'user':'assistant',u=L.at(-1);if(u?.role==role)u.content+='\n'+m.t;else L.push({role,content:m.t})}
-if(L[0].role!='user')L.unshift({role:'user',content:c.problema});L[0]={role:'user',content:PAPEL+contexto(c)+'\n\nMensagem: '+L[0].content};
+if(L[0].role!='user')L.unshift({role:'user',content:c.problema});L[0]={role:'user',content:contexto(c).trim()+'\n\nMensagem: '+L[0].content};
 if(fim){if(L.at(-1).role=='user')L.at(-1).content+='\n\n'+fim;else L.push({role:'user',content:fim})}return L}
 const FALHAS={rate_limited:'Limite de uso da IA atingido. Espere um pouco e tente de novo.',not_granted:'O uso da IA não foi autorizado. Autorize o acesso para conversar.'};
 async function pedir(c,comoPlano){if(ocupado)return;erro=null;const eu=ocupado={id:c.id,texto:'',ctrl:new AbortController(),plano:comoPlano};uni.className='envia';uni.ariaLabel='Parar resposta';setTimeout(()=>{if(ocupado==eu)uni.className='pensa'},600);
