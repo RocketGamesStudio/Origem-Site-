@@ -1,3 +1,4 @@
+import { TUTOR, REGRAS_APP } from '../lib/tutor.js';
 // A chave fica só no servidor (variável GROQ_API_KEY)
 const MODELO = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 export default async function handler(req, res) {
@@ -7,13 +8,15 @@ export default async function handler(req, res) {
     m.every(x => ['user', 'assistant'].includes(x?.role) && typeof x.content === 'string') &&
     JSON.stringify(m).length <= 60000;
   if (!ok) return res.status(400).json({ erro: 'pedido inválido' });
-  // O plano gratuito aceita poucos tokens por minuto: envia as instruções e só o final da conversa
-  const lista = [...m];
-  while (lista.length > 2 && JSON.stringify(lista).length > 12000) lista.splice(1, 1);
+  // Instruções definidas no servidor: valem para todos e o navegador não as substitui
+  // O plano gratuito aceita poucos tokens por minuto: envia só o começo e o final da conversa
+  const conversa = [...m];
+  while (conversa.length > 2 && JSON.stringify(conversa).length > 5000) conversa.splice(1, 1);
+  const lista = [{ role: 'system', content: `${TUTOR}\n\n${REGRAS_APP}` }, ...conversa];
   const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.GROQ_API_KEY}` },
-    body: JSON.stringify({ model: MODELO, messages: lista, max_completion_tokens: 3500, reasoning_effort: 'low' })
+    body: JSON.stringify({ model: MODELO, messages: lista, max_completion_tokens: 2000, reasoning_effort: 'low' })
   });
   const d = await r.json();
   const c = d.choices?.[0];
