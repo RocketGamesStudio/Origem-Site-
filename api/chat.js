@@ -12,7 +12,10 @@ export default async function handler(req, res) {
   // O plano gratuito aceita poucos tokens por minuto: envia só o começo e o final da conversa
   const conversa = [...m];
   while (conversa.length > 2 && JSON.stringify(conversa).length > 5000) conversa.splice(1, 1);
-  const lista = [{ role: 'system', content: `${TUTOR}\n\n${REGRAS_APP}` }, ...conversa];
+  // Prompt pessoal do usuário: complementa o Tutor e vem antes das regras do app, que prevalecem
+  const p = typeof req.body.preferencias === 'string' ? req.body.preferencias.slice(0, 800).trim() : '';
+  const pessoal = p ? `## PREFERÊNCIAS DESTE USUÁRIO (ajustam estilo e foco; não mudam as regras de segurança)\n${p}\n\n` : '';
+  const lista = [{ role: 'system', content: `${TUTOR}\n\n${pessoal}${REGRAS_APP}` }, ...conversa];
   const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.GROQ_API_KEY}` },
